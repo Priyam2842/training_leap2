@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Materials -->
+  <material name="silver">
+    <color rgba="0.898039215686275 0.917647058823529 0.929411764705882 1"/>
+  </material>
+  <material name="blue">
+    <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1"/>
+  </material>
+  <material name="gray">
+    <color rgba="0.647058823529412 0.619607843137255 0.588235294117647 1"/>
+  </material>
+
+  <xacro:property name="PI" value="3.1415926535897931"/>
+
+  <!-- ===== Drive geometry (these are the numbers your odometry needs) =====
+       Documented in docs/robot_reference.md. If you change them here, the
+       Gazebo DiffDrive plugin follows automatically. -->
+  <xacro:property name="wheel_radius" value="0.1100"/>
+  <xacro:property name="wheel_thickness" value="0.070"/>
+  <!-- Lateral distance between left and right wheel contact lines. -->
+  <xacro:property name="wheel_separation" value="0.759"/>
+  <!-- Wheel mass recovered from the CAD inertia: I_axis = 1/2 m r^2. -->
+  <xacro:property name="wheel_mass" value="2.661"/>
+
+  <!-- base_footprint is the ground projection of base_link. Forward kinematics
+       through the rocker/bogie chain puts the wheel centres 0.0964 m below
+       base_link, so base_link sits one wheel radius above that. -->
+  <xacro:property name="wheel_centre_below_base_link" value="0.0964"/>
+  <xacro:property name="base_link_height" value="${wheel_radius + wheel_centre_below_base_link}"/>
+
+  <!-- The two rockers are linked by a differential bar: R = -L. Gazebo does
+       not enforce URDF mimic joints, so rover_gazebo/scripts/rocker_differential.py
+       enforces it there; robot_state_publisher uses the mimic for display. -->
+  <xacro:property name="enable_mimic" value="true"/>
+
+  <xacro:property name="mesh_location" value="package://rover_description/meshes"/>
+</robot>

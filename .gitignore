@@ -1,0 +1,11 @@
+build/
+install/
+log/
+__pycache__/
+*.pyc
+# run artefacts
+*.csv
+*.db3
+*.mcap
+frames*.pdf
+frames*.gv

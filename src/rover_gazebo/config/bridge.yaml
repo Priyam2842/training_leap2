@@ -1,0 +1,43 @@
+# Core Gazebo <-> ROS bridge for the training rover. Bridge entries for
+# added sensors go in config/sensor_bridge.yaml.
+
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# Velocity command (geometry_msgs/Twist: linear.x [m/s], angular.z [rad/s]).
+- ros_topic_name: "/cmd_vel"
+  gz_topic_name: "/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+# Exact joint angles. Consumed by wheel_encoder_sim.py and
+# rocker_differential.py only; estimators should use /wheel_encoders.
+- ros_topic_name: "/sim/joint_states_raw"
+  gz_topic_name: "/model/rover/joint_states_raw"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# Rocker differential emulation (mechanism, not a sensor).
+- ros_topic_name: "/sim/L_Rocker_Joint/cmd_pos"
+  gz_topic_name: "/model/rover/joint/L_Rocker_Joint/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/sim/R_Rocker_Joint/cmd_pos"
+  gz_topic_name: "/model/rover/joint/R_Rocker_Joint/cmd_pos"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+# EVALUATION ONLY. Never feed this into your estimator.
+- ros_topic_name: "/ground_truth/odom"
+  gz_topic_name: "/ground_truth/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS

@@ -1,0 +1,14 @@
+# Bridge entries for the sensors added in
+# rover_description/urdf/sensors.xacro.
+#
+# The launch file starts a second bridge with this file only if the list
+# below is non-empty. Format (one entry per topic):
+#
+# - ros_topic_name: "/imu/data_raw"
+#   gz_topic_name: "<the <topic> you gave the sensor>"
+#   ros_type_name: "sensor_msgs/msg/Imu"
+#   gz_type_name: "gz.msgs.IMU"
+#   direction: GZ_TO_ROS
+#
+# Message type pairs: https://github.com/gazebosim/ros_gz/tree/jazzy/ros_gz_bridge
+[]

@@ -1,0 +1,46 @@
+# ERC 2026 MarsYard reference map (survey frame 'world', ENU, origin = S1).
+# Generated from rover_gazebo/worlds/marsyard2026.sdf.
+# Landmarks are ArUco boards: dictionary DICT_5X5_100, marker id = 50 + n for
+# landmark Ln. Marker side (black border included) = 0.300 m. The marker centre
+# is 0.433 m above the landmark base (x, y, z below). The board is 0.40 x 0.55 m,
+# 0.02 m thick and lies in the landmark's local X-Z plane,
+# so its face normal is the local +/-Y axis (heading yaw +/- pi/2). Check in
+# Gazebo which face shows a readable (non-mirrored) marker.
+landmarks:
+  L1: {id: 51, x: 3.183, y: 8.012, z: 0.414, yaw: -3.5198}
+  L2: {id: 52, x: 7.269, y: 9.482, z: 0.533, yaw: -3.7956}
+  L3: {id: 53, x: 7.878, y: 17.583, z: 0.453, yaw: -3.5628}
+  L4: {id: 54, x: 9.225, y: 22.389, z: 0.601, yaw: -3.5324}
+  L5: {id: 55, x: 3.518, y: 23.990, z: 0.469, yaw: -3.2872}
+  L6: {id: 56, x: 0.882, y: 16.870, z: 0.465, yaw: -3.1938}
+  L7: {id: 57, x: -3.944, y: 21.415, z: 0.193, yaw: -2.9595}
+  L8: {id: 58, x: -5.491, y: 16.334, z: 0.278, yaw: -2.8173}
+  L9: {id: 59, x: -7.695, y: 13.528, z: 0.214, yaw: -2.6244}
+  L10: {id: 60, x: -1.610, y: 12.602, z: 0.403, yaw: -3.0145}
+  L11: {id: 61, x: -7.715, y: 9.721, z: 0.154, yaw: -2.4707}
+  L12: {id: 62, x: -4.311, y: 4.442, z: 0.262, yaw: -2.3712}
+  L13: {id: 63, x: -5.720, y: 28.118, z: 0.112, yaw: -2.9409}
+  L14: {id: 64, x: -11.438, y: 5.230, z: 0.151, yaw: -1.9997}
+  L15: {id: 65, x: 6.483, y: 1.102, z: 0.434, yaw: -4.5440}
+starts:
+  S1: {x: 0.000, y: 0.000, z: 0.000}
+  S2: {x: 0.000, y: 26.427, z: 0.138}
+  S3: {x: 10.709, y: 6.918, z: 0.067}
+  S4: {x: 11.210, y: 17.881, z: 0.100}
+  S5: {x: 13.223, y: 25.658, z: -0.035}
+  S6: {x: -9.428, y: 15.824, z: -0.302}
+  S7: {x: -8.970, y: 22.831, z: -0.180}
+  S8: {x: -15.676, y: 4.991, z: -0.280}
+  S9: {x: 7.160, y: -4.762, z: -0.095}
+waypoints:
+  W1: {x: 1.951, y: 9.759, z: -0.053}
+  W2: {x: 4.170, y: 19.499, z: 0.105}
+  W3: {x: 7.013, y: 23.149, z: 0.205}
+  W4: {x: -1.701, y: 18.665, z: -0.156}
+  W5: {x: -5.339, y: 19.034, z: -0.259}
+  W6: {x: -7.675, y: 8.197, z: -0.179}
+  W7: {x: -2.108, y: 7.682, z: -0.163}
+  W8: {x: 5.939, y: 6.790, z: -0.065}
+  W9: {x: 5.088, y: 13.092, z: 0.011}
+sampling:
+  P1: {x: -5.997, y: 25.901, z: -0.160}

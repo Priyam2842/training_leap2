@@ -1,0 +1,153 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Gazebo (gz-sim, Harmonic) physics and plugins for the training rover.
+
+       What the rover gives you:   wheel encoders only.
+       What it does NOT give you:  IMU, LiDAR, camera, odometry, TF.
+
+       Plugins below fall into three groups:
+         1. Actuation   - DiffDrive turns /cmd_vel into wheel velocities.
+         2. Encoders    - JointStatePublisher exposes the true joint angles to
+                          rover_gazebo/scripts/wheel_encoder_sim.py, which turns
+                          them into quantised encoder readings (/wheel_encoders).
+         3. Evaluation  - OdometryPublisher gives the exact pose on
+                          /ground_truth/odom. Use it ONLY to evaluate or plot your
+                          estimate, never as an input to it. -->
+
+  <!-- ===== Contact properties ===== -->
+  <xacro:macro name="chassis_contact" params="link">
+    <gazebo reference="${link}">
+      <mu1>0.2</mu1>
+      <mu2>0.2</mu2>
+    </gazebo>
+  </xacro:macro>
+  <xacro:chassis_contact link="base_link"/>
+  <xacro:chassis_contact link="C_Differential_Link"/>
+  <xacro:chassis_contact link="L_Connecting_Rod_Diff_Link"/>
+  <xacro:chassis_contact link="R_Connecting_Rod_Diff_Link"/>
+  <xacro:chassis_contact link="L_Rocker_Link"/>
+  <xacro:chassis_contact link="R_Rocker_Link"/>
+  <xacro:chassis_contact link="L_Boggie_Link"/>
+  <xacro:chassis_contact link="R_Boggie_Link"/>
+
+  <!-- The cylinder-local Z axis is the axle, so fdir1/mu1 are lateral and
+       mu2 is longitudinal (capped by the terrain's own mu via min()). -->
+  <xacro:macro name="wheel_contact" params="link">
+    <gazebo reference="${link}">
+      <mu1>0.42</mu1>
+      <mu2>0.85</mu2>
+      <kp>1000000.0</kp>
+      <kd>100.0</kd>
+      <minDepth>0.001</minDepth>
+      <maxVel>0.1</maxVel>
+      <fdir1>0 0 1</fdir1>
+    </gazebo>
+  </xacro:macro>
+  <xacro:wheel_contact link="L_1_Wheel_Link"/>
+  <xacro:wheel_contact link="L_2_Wheel_Link"/>
+  <xacro:wheel_contact link="L_3_Wheel_Link"/>
+  <xacro:wheel_contact link="R_1_Wheel_Link"/>
+  <xacro:wheel_contact link="R_2_Wheel_Link"/>
+  <xacro:wheel_contact link="R_3_Wheel_Link"/>
+
+  <!-- Wheel slip on granular soil. This is why pure wheel odometry drifts,
+       and therefore why other sensors have to be fused in. Average
+       static wheel load: 90 kg * 9.8 / 6 = 147 N. -->
+  <gazebo>
+    <plugin filename="gz-sim-wheel-slip-system" name="gz::sim::systems::WheelSlip">
+      <xacro:macro name="soil_wheel_slip" params="link_name">
+        <wheel link_name="${link_name}">
+          <slip_compliance_lateral>0.35</slip_compliance_lateral>
+          <slip_compliance_longitudinal>0.20</slip_compliance_longitudinal>
+          <wheel_normal_force>147.0</wheel_normal_force>
+          <wheel_radius>${wheel_radius}</wheel_radius>
+        </wheel>
+      </xacro:macro>
+      <xacro:soil_wheel_slip link_name="L_1_Wheel_Link"/>
+      <xacro:soil_wheel_slip link_name="L_2_Wheel_Link"/>
+      <xacro:soil_wheel_slip link_name="L_3_Wheel_Link"/>
+      <xacro:soil_wheel_slip link_name="R_1_Wheel_Link"/>
+      <xacro:soil_wheel_slip link_name="R_2_Wheel_Link"/>
+      <xacro:soil_wheel_slip link_name="R_3_Wheel_Link"/>
+    </plugin>
+  </gazebo>
+
+  <!-- ===== 1. Actuation ===== -->
+  <gazebo>
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>L_1_Wheel_Joint</left_joint>
+      <left_joint>L_2_Wheel_Joint</left_joint>
+      <left_joint>L_3_Wheel_Joint</left_joint>
+      <right_joint>R_1_Wheel_Joint</right_joint>
+      <right_joint>R_2_Wheel_Joint</right_joint>
+      <right_joint>R_3_Wheel_Joint</right_joint>
+      <wheel_separation>${wheel_separation}</wheel_separation>
+      <wheel_radius>${wheel_radius}</wheel_radius>
+      <topic>/cmd_vel</topic>
+      <!-- DiffDrive computes its own wheel odometry. It is kept on private
+           Gazebo topics that are NOT bridged to ROS: computing odometry from
+           the encoders is your job. -->
+      <odom_topic>/model/rover/internal/odom</odom_topic>
+      <tf_topic>/model/rover/internal/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_footprint</child_frame_id>
+      <odom_publish_frequency>1</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
+  <!-- Passive rocker joints are held by position controllers driven by
+       rover_gazebo/scripts/rocker_differential.py, which emulates the
+       mechanical differential bar between the two rockers. -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-position-controller-system"
+            name="gz::sim::systems::JointPositionController">
+      <joint_name>L_Rocker_Joint</joint_name>
+      <topic>/model/rover/joint/L_Rocker_Joint/cmd_pos</topic>
+      <p_gain>1000</p_gain><i_gain>2</i_gain><d_gain>300</d_gain>
+      <i_min>-6</i_min><i_max>6</i_max>
+    </plugin>
+    <plugin filename="gz-sim-joint-position-controller-system"
+            name="gz::sim::systems::JointPositionController">
+      <joint_name>R_Rocker_Joint</joint_name>
+      <topic>/model/rover/joint/R_Rocker_Joint/cmd_pos</topic>
+      <p_gain>1000</p_gain><i_gain>2</i_gain><d_gain>300</d_gain>
+      <i_min>-6</i_min><i_max>6</i_max>
+    </plugin>
+  </gazebo>
+
+  <!-- ===== 2. Encoders (raw truth, post-processed into /wheel_encoders) ===== -->
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system"
+            name="gz::sim::systems::JointStatePublisher">
+      <topic>/model/rover/joint_states_raw</topic>
+      <joint_name>L_Rocker_Joint</joint_name>
+      <joint_name>R_Rocker_Joint</joint_name>
+      <joint_name>L_Boggie_Joint</joint_name>
+      <joint_name>R_Boggie_Joint</joint_name>
+      <joint_name>L_1_Wheel_Joint</joint_name>
+      <joint_name>L_2_Wheel_Joint</joint_name>
+      <joint_name>L_3_Wheel_Joint</joint_name>
+      <joint_name>R_1_Wheel_Joint</joint_name>
+      <joint_name>R_2_Wheel_Joint</joint_name>
+      <joint_name>R_3_Wheel_Joint</joint_name>
+      <joint_name>aux_L_Rocker_joint</joint_name>
+      <joint_name>aux_R_Rocker_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+  <!-- ===== 3. Evaluation only: ground truth ===== -->
+  <gazebo>
+    <plugin filename="gz-sim-odometry-publisher-system"
+            name="gz::sim::systems::OdometryPublisher">
+      <!-- Pose of base_footprint in the MarsYard survey frame ('world',
+           origin = start S1, ENU). -->
+      <odom_frame>world</odom_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odom_topic>/ground_truth/odom</odom_topic>
+      <tf_topic>/model/rover/internal/ground_truth_tf</tf_topic>
+      <dimensions>3</dimensions>
+      <odom_publish_frequency>50</odom_publish_frequency>
+    </plugin>
+  </gazebo>
+
+</robot>

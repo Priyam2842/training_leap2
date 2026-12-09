@@ -1,0 +1,10 @@
+wheel_encoder_sim:
+  ros__parameters:
+    # Resolution at the wheel shaft (after the gearbox). 4096 ticks/rev with
+    # r = 0.11 m gives 0.17 mm of travel per tick.
+    ticks_per_rev: 4096
+    publish_rate_hz: 50.0
+    # Probability per wheel per sample of losing/gaining a tick. 0 = ideal
+    # counter. Raise to ~0.02 to test how robust an odometry node is to encoder faults.
+    tick_drop_prob: 0.0
+    seed: 42

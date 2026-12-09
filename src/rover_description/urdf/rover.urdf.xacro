@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!-- Training rover: Aries rocker-bogie base, six driven wheels, wheel encoders.
+     No IMU, LiDAR or camera: add them in sensors.xacro
+     (see docs/adding_sensors.md). -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="rover">
+  <xacro:include filename="common_properties.xacro"/>
+  <xacro:include filename="rover_base.xacro"/>
+  <xacro:include filename="differential_link.xacro"/>
+  <xacro:include filename="left_link.xacro"/>
+  <xacro:include filename="right_link.xacro"/>
+  <xacro:include filename="rover_gazebo.xacro"/>
+  <xacro:include filename="sensors.xacro"/>
+</robot>

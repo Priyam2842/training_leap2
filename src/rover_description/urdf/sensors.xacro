@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- ========================== SENSOR MOUNT POINT ===========================
+       The rover ships with wheel encoders only. Add an IMU, LiDAR or the
+       RealSense here. docs/adding_sensors.md explains what each needs.
+
+       Meshes already in this package (package://rover_description/meshes/sensors/):
+         realsense_d435.stl    Intel RealSense D435/D435i housing, metres.
+                               Origin = centre of the front glass, +X out of the
+                               lens, housing extends to -X (25 mm deep).
+         sick_picoscan150.stl  SICK picoScan150 2D LiDAR, metres. Origin = centre
+                               of the mounting base, +Z up (82 mm tall).
+         lidar_generic.stl     Generic puck-style LiDAR (~86 mm dia, 73 mm tall),
+                               metres. Its cylinder axis is the mesh Y axis:
+                               rotate the visual +/-90 deg about X to stand it up.
+
+       Each sensor needs: a link + fixed joint to base_link, a
+       <gazebo reference="..."><sensor ...> block, and an entry in
+       rover_gazebo/config/sensor_bridge.yaml.
+       ======================================================================= -->
+
+</robot>
