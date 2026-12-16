@@ -138,6 +138,26 @@ def _launch_setup(context):
         parameters=[use_sim_time],
         condition=IfCondition(LaunchConfiguration('rviz'))))
 
+
+    # add ekf node and wheelOdomPub
+
+    actions.append(Node(
+            package='rover_gazebo',
+            executable='wheel_odom_pub.py',
+            name='wheel_odom_pub',
+            output='screen',
+            parameters=[use_sim_time]
+        ))
+
+    EKF_yaml_path = os.path.join(gz_share, 'config', 'ekf.yaml')
+    actions.append(Node(
+                package='robot_localization',
+                executable='ekf_node',
+                name='ekf_filter_node',
+                output='screen',
+                parameters=[EKF_yaml_path, use_sim_time]
+            ))
+
     return actions
 
 

@@ -9,3 +9,6 @@ __pycache__/
 *.mcap
 frames*.pdf
 frames*.gv
+
+.vscode/
+.vscode/browse.vc.db*

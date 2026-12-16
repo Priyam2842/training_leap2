@@ -19,4 +19,113 @@
        rover_gazebo/config/sensor_bridge.yaml.
        ======================================================================= -->
 
+  <link name="imu_link">
+    <inertial>
+      <mass value="0.02"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="1e-6" ixy="0.0" ixz="0.0"
+               iyy="1e-6" iyz="0.0"
+               izz="1e-6"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.03 0.03 0.015"/>
+      </geometry>
+    </visual>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <!-- Near chassis centre -->
+    <origin xyz="-0.0195 0.0003 0.1198" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  
+
+
+
+
+  <!-- Lidar mount link-->
+  <link name="lidar_mount_link">
+  <inertial>
+    <mass value="0.25"/>
+    <origin xyz="0 0 0.02" rpy="0 0 0"/>
+    <inertia ixx="0.0002" ixy="0.0" ixz="0.0"
+             iyy="0.0002" iyz="0.0" izz="0.0002"/>
+  </inertial>
+  <visual>
+    <!-- sick_picoscan150.stl: origin at mounting base centre, +Z up -->
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <geometry>
+      <mesh filename="package://rover_description/meshes/sensors/sick_picoscan150.stl"/>
+    </geometry>
+  </visual>
+  <collision>
+    <origin xyz="0 0 0.02" rpy="0 0 0"/>
+    <geometry>
+      <cylinder radius="0.045" length="0.05"/>
+    </geometry>
+  </collision>
+</link>
+
+<joint name="base_to_lidar_mount" type="fixed">
+  <parent link="base_link"/>
+  <child link="lidar_mount_link"/>
+  <!-- Example mast top (~0.70 m above base_link, x ~ -0.15 m); use ~0.36 m, x ~ +0.26 m for front deck -->
+  <origin xyz="-0.15 0.0 0.70" rpy="0 0 0"/>
+</joint>
+
+<!-- Sensor/scan-plane frame at optical centre (x forward, z up; optional forward pitch in rpy) -->
+<link name="lidar_link"/>
+
+<joint name="lidar_mount_to_lidar_link" type="fixed">
+  <parent link="lidar_mount_link"/>
+  <child link="lidar_link"/>
+  <!-- Offset Z slightly above mounting base to scan plane; pitch ~5-15 deg (e.g. 0.10 rad) if tilting down -->
+  <origin xyz="0.0 0.0 0.04" rpy="0 0.10 0"/>
+</joint>
+
+
+
+<gazebo reference="lidar_link">
+  <sensor name="lidar" type="gpu_lidar">
+    <topic>/lidar/scan</topic>
+    <update_rate>15</update_rate>
+    <always_on>true</always_on>
+    <visualize>true</visualize>
+    <gz_frame_id>lidar_link</gz_frame_id>
+    <lidar>
+      <scan>
+        <horizontal>
+          <!-- SICK picoScan150: 276 deg FOV (+/- 2.41 rad); set +/- pi for 360 deg -->
+          <samples>720</samples>
+          <resolution>1</resolution>
+          <min_angle>-2.41</min_angle>
+          <max_angle>2.41</max_angle>
+        </horizontal>
+        <vertical>
+          <!-- 1 sample for 2D scanner; set > 1 (e.g. 16 over +/- 15 deg) for 3D LiDAR -->
+          <samples>1</samples>
+          <resolution>1</resolution>
+          <min_angle>0.0</min_angle>
+          <max_angle>0.0</max_angle>
+        </vertical>
+      </scan>
+      <range>
+        <!-- Keep min above rover body distance to avoid self-hits -->
+        <min>0.25</min>
+        <max>25.0</max>
+        <resolution>0.01</resolution>
+      </range>
+      <noise>
+        <type>gaussian</type>
+        <mean>0.0</mean>
+        <stddev>0.02</stddev>
+      </noise>
+    </lidar>
+  </sensor>
+</gazebo>
+
 </robot>
