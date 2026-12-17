@@ -1,24 +1,47 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
 
+    <!-- SICK picoScan150 2D LiDAR Sensor (Datasheet Sec. 3.5.4 & 11.1) -->
+    <xacro:property name="lidar_topic" value="/lidar/scan"/>
+
+    <!-- Dynamic Sensing Profile 4: 20 Hz, 0.25 deg angular resolution (low-noise, LiDAR-LOC)
+         Other 10-20 Hz options from Sec. 3.5.4:
+           Profile 1: 15 Hz, 0.50 deg -> samples = 553
+           Profile 2: 15 Hz, 0.33 deg -> samples = 837
+           Profile 3: 20 Hz, 0.10 deg -> samples = 2761 -->
+    <xacro:property name="lidar_update_rate" value="20"/>
+    <xacro:property name="lidar_samples" value="1105"/>
+
+    <!-- Horizontal aperture angle: 276 deg (+/- 138 deg = +/- 2.4086 rad) -->
+    <xacro:property name="lidar_min_angle" value="-2.4086"/>
+    <xacro:property name="lidar_max_angle" value="2.4086"/>
+
+    <!-- Working range: datasheet min is 0.05 m (blind zone), raised to 0.25 m to avoid rover self-hits.
+         Max range by variant: Core = 25.0 m, Prime = 60.0 m (25 m @ 10% rem.), Pro = 120.0 m (40 m @ 10% rem.) -->
+    <xacro:property name="lidar_range_min" value="0.25"/>
+    <xacro:property name="lidar_range_max" value="25.0"/>
+    <!-- Distance resolution: 1 mm (0.001 m) in standard mode -->
+    <xacro:property name="lidar_range_res" value="0.001"/>
+
+    <!-- Statistical error (1 sigma): <= 2 mm (0.05-5 m), <= 16 mm (5-60 m); systematic typ. +/- 20 mm -->
+    <xacro:property name="lidar_noise_stddev" value="0.016"/>
+
     <gazebo reference="lidar_link">
         <sensor name="lidar" type="gpu_lidar">
-            <topic>/lidar/scan</topic>
-            <update_rate>15</update_rate>
+            <topic>${lidar_topic}</topic>
+            <update_rate>${lidar_update_rate}</update_rate>
             <always_on>true</always_on>
             <visualize>true</visualize>
             <gz_frame_id>lidar_link</gz_frame_id>
             <lidar>
                 <scan>
                     <horizontal>
-                        <!-- SICK picoScan150: 276 deg FOV (+/- 2.41 rad); set +/- pi for 360 deg -->
-                        <samples>720</samples>
+                        <samples>${lidar_samples}</samples>
                         <resolution>1</resolution>
-                        <min_angle>-2.41</min_angle>
-                        <max_angle>2.41</max_angle>
+                        <min_angle>${lidar_min_angle}</min_angle>
+                        <max_angle>${lidar_max_angle}</max_angle>
                     </horizontal>
                     <vertical>
-                        <!-- 1 sample for 2D scanner; set > 1 (e.g. 16 over +/- 15 deg) for 3D LiDAR -->
                         <samples>1</samples>
                         <resolution>1</resolution>
                         <min_angle>0.0</min_angle>
@@ -26,17 +49,17 @@
                     </vertical>
                 </scan>
                 <range>
-                    <!-- Keep min above rover body distance to avoid self-hits -->
-                    <min>0.25</min>
-                    <max>25.0</max>
-                    <resolution>0.01</resolution>
+                    <min>${lidar_range_min}</min>
+                    <max>${lidar_range_max}</max>
+                    <resolution>${lidar_range_res}</resolution>
                 </range>
                 <noise>
                     <type>gaussian</type>
                     <mean>0.0</mean>
-                    <stddev>0.02</stddev>
+                    <stddev>${lidar_noise_stddev}</stddev>
                 </noise>
             </lidar>
         </sensor>
-    </gazebo> 
+    </gazebo>
+
 </robot>
