@@ -134,7 +134,7 @@ def _launch_setup(context):
 
     actions.append(Node(
         package='rviz2', executable='rviz2', output='log',
-        arguments=['-d', os.path.join(desc_share, 'rviz', 'rover.rviz')],
+        arguments=['-d', os.path.join(desc_share, 'rviz', 'rover_camara.rviz')],
         parameters=[use_sim_time],
         condition=IfCondition(LaunchConfiguration('rviz'))))
 
