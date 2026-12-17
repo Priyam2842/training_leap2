@@ -10,6 +10,9 @@
   <material name="gray">
     <color rgba="0.647058823529412 0.619607843137255 0.588235294117647 1"/>
   </material>
+  <material name="red">
+    <color rgba="1.0 0.0 0.0 1"/>
+  </material>
 
   <xacro:property name="PI" value="3.1415926535897931"/>
 

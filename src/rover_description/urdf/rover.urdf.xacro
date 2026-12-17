@@ -10,4 +10,7 @@
   <xacro:include filename="right_link.xacro"/>
   <xacro:include filename="rover_gazebo.xacro"/>
   <xacro:include filename="sensors.xacro"/>
+  <xacro:include filename="imu_gazebo.xacro"/>
+  <xacro:include filename="Lidar_gazebo.xacro"/>
+  <xacro:include filename="realsense_d435_gazebo.xacro"/>
 </robot>

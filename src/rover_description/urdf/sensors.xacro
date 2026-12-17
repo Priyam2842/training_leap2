@@ -19,6 +19,9 @@
        rover_gazebo/config/sensor_bridge.yaml.
        ======================================================================= -->
 
+
+  <!-- ======================================================================= -->
+  <!-- IMU Sensor Link -->
   <link name="imu_link">
     <inertial>
       <mass value="0.02"/>
@@ -41,91 +44,157 @@
     <!-- Near chassis centre -->
     <origin xyz="-0.0195 0.0003 0.1198" rpy="0.0 0.0 0.0"/>
   </joint>
-
+  <!-- ======================================================================= -->
   
 
 
 
-
+  <!-- ======================================================================= -->
   <!-- Lidar mount link-->
-  <link name="lidar_mount_link">
-  <inertial>
-    <mass value="0.25"/>
-    <origin xyz="0 0 0.02" rpy="0 0 0"/>
-    <inertia ixx="0.0002" ixy="0.0" ixz="0.0"
-             iyy="0.0002" iyz="0.0" izz="0.0002"/>
-  </inertial>
-  <visual>
-    <!-- sick_picoscan150.stl: origin at mounting base centre, +Z up -->
-    <origin xyz="0 0 0" rpy="0 0 0"/>
-    <geometry>
-      <mesh filename="package://rover_description/meshes/sensors/sick_picoscan150.stl"/>
-    </geometry>
-  </visual>
-  <collision>
-    <origin xyz="0 0 0.02" rpy="0 0 0"/>
-    <geometry>
-      <cylinder radius="0.045" length="0.05"/>
-    </geometry>
-  </collision>
-</link>
+    <!-- LiDAR (SICK picoScan150) -->
+    <!-- Mast top mounting (adjust x/z to sit flush on your mast plate).
+         For front deck instead, try: x="0.26" y="0.0" z="0.36" -->
+    <xacro:property name="lidar_x" value="-0.450"/>
+    <xacro:property name="lidar_y" value="0.0"/>
+    <xacro:property name="lidar_z" value="0.683"/>
 
-<joint name="base_to_lidar_mount" type="fixed">
-  <parent link="base_link"/>
-  <child link="lidar_mount_link"/>
-  <!-- Example mast top (~0.70 m above base_link, x ~ -0.15 m); use ~0.36 m, x ~ +0.26 m for front deck -->
-  <origin xyz="-0.15 0.0 0.70" rpy="0 0 0"/>
-</joint>
+    <!-- Positive pitch tilts the LiDAR downward (+X forward, +Z up).
+         Set to 0.0 for level 2D scanning, or 5–15 deg for terrain ahead.   ${10.0 * pi / 180.0}-->
+    <xacro:property name="lidar_pitch" value="0.0"/>
 
-<!-- Sensor/scan-plane frame at optical centre (x forward, z up; optional forward pitch in rpy) -->
-<link name="lidar_link"/>
+    <!-- Optical centre (scan plane) height above the mounting base (~55 mm for picoScan150) -->
+    <xacro:property name="lidar_scan_plane_z" value="0.055"/>
 
-<joint name="lidar_mount_to_lidar_link" type="fixed">
-  <parent link="lidar_mount_link"/>
-  <child link="lidar_link"/>
-  <!-- Offset Z slightly above mounting base to scan plane; pitch ~5-15 deg (e.g. 0.10 rad) if tilting down -->
-  <origin xyz="0.0 0.0 0.04" rpy="0 0.10 0"/>
-</joint>
+    <!-- Mounting base link: matches sick_picoscan150.stl origin (centre of base, +Z up) -->
+    <link name="lidar_mount_link">
+        <!-- Mass is already folded into base_link; use tiny dummy inertial -->
+        <inertial>
+            <origin xyz="0 0 0.04" rpy="0 0 0"/>
+            <mass value="0.0001"/>
+            <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+        </inertial>
+        <visual>
+            <!-- If using lidar_generic.stl instead, change rpy to "${pi / 2.0} 0 0" -->
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://rover_description/meshes/sensors/sick_picoscan150.stl"/>
+            </geometry>
+            <material name="lidar_blue">
+                <color rgba="1.0 0.0 0.0 1.0"/>
+            </material>
+        </visual>
+        <collision>
+            <origin xyz="0 0 0.045" rpy="0 0 0"/>
+            <geometry>
+                <cylinder radius="0.055" length="0.090"/>
+            </geometry>
+        </collision>
+    </link>
+
+    <joint name="lidar_mount_joint" type="fixed">
+        <parent link="base_link"/>
+        <child link="lidar_mount_link"/>
+        <origin xyz="${lidar_x} ${lidar_y} ${lidar_z}" rpy="0 ${lidar_pitch} 0"/>
+    </joint>
+
+    <!-- Sensor / optical centre frame: normal body convention (+X forward, +Z up).
+         This matches <gazebo reference="lidar_link"> and <gz_frame_id>lidar_link</gz_frame_id>. -->
+    <link name="lidar_link"/>
+
+    <joint name="lidar_link_joint" type="fixed">
+        <parent link="lidar_mount_link"/>
+        <child link="lidar_link"/>
+        <origin xyz="0 0 ${lidar_scan_plane_z}" rpy="0 0 0"/>
+    </joint>
+  <!-- ======================================================================= -->
 
 
 
-<gazebo reference="lidar_link">
-  <sensor name="lidar" type="gpu_lidar">
-    <topic>/lidar/scan</topic>
-    <update_rate>15</update_rate>
-    <always_on>true</always_on>
-    <visualize>true</visualize>
-    <gz_frame_id>lidar_link</gz_frame_id>
-    <lidar>
-      <scan>
-        <horizontal>
-          <!-- SICK picoScan150: 276 deg FOV (+/- 2.41 rad); set +/- pi for 360 deg -->
-          <samples>720</samples>
-          <resolution>1</resolution>
-          <min_angle>-2.41</min_angle>
-          <max_angle>2.41</max_angle>
-        </horizontal>
-        <vertical>
-          <!-- 1 sample for 2D scanner; set > 1 (e.g. 16 over +/- 15 deg) for 3D LiDAR -->
-          <samples>1</samples>
-          <resolution>1</resolution>
-          <min_angle>0.0</min_angle>
-          <max_angle>0.0</max_angle>
-        </vertical>
-      </scan>
-      <range>
-        <!-- Keep min above rover body distance to avoid self-hits -->
-        <min>0.25</min>
-        <max>25.0</max>
-        <resolution>0.01</resolution>
-      </range>
-      <noise>
-        <type>gaussian</type>
-        <mean>0.0</mean>
-        <stddev>0.02</stddev>
-      </noise>
-    </lidar>
-  </sensor>
-</gazebo>
+
+  <!-- ======================================================================= -->
+  <!-- realsense_d435 -->
+
+  <!-- Intel RealSense D435 / D435i -->
+  <!-- Positive pitch tilts the camera downward (+X forward, +Y left, +Z up).
+        Adjust between 0.1745 (10 deg) and 0.4363 (25 deg) as needed. -->
+  <xacro:property name="d435_pitch" value="${15.0 * pi / 180.0}"/>
+
+  <!-- Physical housing is ~25 mm deep (X), 90 mm wide (Y), 25 mm tall (Z).
+        STL origin is at the centre of the front glass (+X out of lens, housing in -X). -->
+  <xacro:property name="d435_depth" value="0.025"/>
+  <xacro:property name="d435_width" value="0.090"/>
+  <xacro:property name="d435_height" value="0.025"/>
+
+  <!-- Mounting point on the front chassis (bottom screw hole) 
+  <link name="camera_bottom_screw_frame"/> -->
+
+  <link name="camera_bottom_screw_frame">
+    <visual>
+        <origin xyz="-0.015 0 -0.005" rpy="0 0 0"/>
+        <geometry>
+            <box size="0.035 0.040 0.010"/>
+        </geometry>
+        <material name="bracket_black">
+            <color rgba="0.15 0.15 0.15 1.0"/>
+        </material>
+    </visual>
+  </link>
+
+  <joint name="camera_mount_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="camera_bottom_screw_frame"/>
+      <origin xyz="0.276 0.003 0.254" rpy="0 ${d435_pitch} 0"/>
+  </joint>
+
+  <!-- Main camera link: origin at the centre of the front glass (matches STL origin).
+        Offset +12.5 mm in X and Z from the bottom-centre screw mount. -->
+  <link name="camera_link">
+      <!-- Mass is already folded into base_link; use tiny dummy inertial -->
+      <inertial>
+          <origin xyz="${-d435_depth / 2.0} 0 0" rpy="0 0 0"/>
+          <mass value="0.0001"/>
+          <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+      </inertial>
+      <visual>
+          <origin xyz="0 0 0" rpy="0 0 0"/>
+          <geometry>
+              <mesh filename="package://rover_description/meshes/sensors/realsense_d435.stl"/>
+          </geometry>
+          <material name="realsense_aluminum">
+              <color rgba="1.0 0.0 0.0 1.0"/>
+          </material>
+      </visual>
+      <collision>
+          <!-- Shifted -12.5 mm in X since housing extends 25 mm behind the front glass -->
+          <origin xyz="${-d435_depth / 2.0} 0 0" rpy="0 0 0"/>
+          <geometry>
+              <box size="${d435_depth} ${d435_width} ${d435_height}"/>
+          </geometry>
+      </collision>
+  </link>
+
+  <joint name="camera_link_joint" type="fixed">
+      <parent link="camera_bottom_screw_frame"/>
+      <child link="camera_link"/>
+      <origin xyz="${d435_depth / 2.0} 0 ${d435_height / 2.0}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Optical frames: Z forward, X right, Y down -->
+  <link name="camera_depth_optical_frame"/>
+
+  <joint name="camera_depth_optical_joint" type="fixed">
+      <parent link="camera_link"/>
+      <child link="camera_depth_optical_frame"/>
+      <origin xyz="0 0 0" rpy="${-pi / 2.0} 0 ${-pi / 2.0}"/>
+  </joint>
+
+  <link name="camera_color_optical_frame"/>
+
+  <joint name="camera_color_optical_joint" type="fixed">
+      <parent link="camera_link"/>
+      <child link="camera_color_optical_frame"/>
+      <origin xyz="0 0 0" rpy="${-pi / 2.0} 0 ${-pi / 2.0}"/>
+  </joint>
+
 
 </robot>

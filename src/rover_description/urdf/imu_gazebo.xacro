@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- IMU sensor -->
+
+    <xacro:property name="imu_update_rate" value="200.0"/>
+    <xacro:property name="imu_topic" value="/imu/data"/>
+
+    <!-- Derived for BMI088 at 200 Hz (sqrt(200) = 14.1421):
+        Gyro:  0.014 deg/s/sqrt(Hz) = 2.4435e-4 rad/s/sqrt(Hz) -> stddev = 0.00346 rad/s
+        Accel: 230 ug/sqrt(Hz)      = 2.2555e-3 m/s^2/sqrt(Hz) -> stddev = 0.03190 m/s^2 -->
+    <xacro:property name="gyro_stddev" value="0.00346"/>
+    <xacro:property name="gyro_bias_mean" value="0.0"/>
+    <xacro:property name="gyro_bias_stddev" value="0.0001"/>
+
+    <xacro:property name="accel_stddev" value="0.03190"/>
+    <xacro:property name="accel_bias_mean" value="0.0"/>
+    <xacro:property name="accel_bias_stddev" value="0.001"/>
+
+
+    <gazebo reference="imu_link">
+        <sensor name="rover_imu" type="imu">
+            <always_on>true</always_on>
+            <update_rate>${imu_update_rate}</update_rate>
+            <visualize>false</visualize>
+            <topic>${imu_topic}</topic>
+            <enable_orientation>false</enable_orientation>
+            <imu>
+                <angular_velocity>
+                    <x>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>${gyro_stddev}</stddev>
+                            <bias_mean>${gyro_bias_mean}</bias_mean>
+                            <bias_stddev>${gyro_bias_stddev}</bias_stddev>
+                        </noise>
+                    </x>
+                    <y>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>${gyro_stddev}</stddev>
+                            <bias_mean>${gyro_bias_mean}</bias_mean>
+                            <bias_stddev>${gyro_bias_stddev}</bias_stddev>
+                        </noise>
+                    </y>
+                    <z>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>${gyro_stddev}</stddev>
+                            <bias_mean>${gyro_bias_mean}</bias_mean>
+                            <bias_stddev>${gyro_bias_stddev}</bias_stddev>
+                        </noise>
+                    </z>
+                </angular_velocity>
+                <linear_acceleration>
+                    <x>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>${accel_stddev}</stddev>
+                            <bias_mean>${accel_bias_mean}</bias_mean>
+                            <bias_stddev>${accel_bias_stddev}</bias_stddev>
+                        </noise>
+                    </x>
+                    <y>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>${accel_stddev}</stddev>
+                            <bias_mean>${accel_bias_mean}</bias_mean>
+                            <bias_stddev>${accel_bias_stddev}</bias_stddev>
+                        </noise>
+                    </y>
+                    <z>
+                        <noise type="gaussian">
+                            <mean>0.0</mean>
+                            <stddev>${accel_stddev}</stddev>
+                            <bias_mean>${accel_bias_mean}</bias_mean>
+                            <bias_stddev>${accel_bias_stddev}</bias_stddev>
+                        </noise>
+                    </z>
+                </linear_acceleration>
+            </imu>
+        </sensor>
+    </gazebo>
+
+    
+</robot>
+
+
+
+
