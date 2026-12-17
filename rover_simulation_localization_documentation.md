@@ -63,8 +63,8 @@ All sensor topics are bridged from Gazebo Harmonic to ROS 2 (`GZ_TO_ROS`) as fol
              ├── imu_link
              ├── lidar_mount_link ── lidar_link
              ├── camera_bottom_screw_frame ── camera_link
-             │    ├── camera_color_optical_frame
-             │    └── camera_depth_optical_frame
+             │                                 ├── camera_color_optical_frame
+             │                                 └── camera_depth_optical_frame
              ├── L_Rocker_Link / L_Boggie_Link ── (L_1, L_2, L_3 Wheels)
              └── R_Rocker_Link / R_Boggie_Link ── (R_1, R_2, R_3 Wheels)
   ```
