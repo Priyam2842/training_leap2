@@ -1,4 +1,61 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro">
-    
+
+    <!-- Intel RealSense D435 / D435i RGB-D Camera (Datasheet Rev 023) -->
+    <!-- Using 848x480 (16:9 HD) so aspect ratio matches the 87 deg Depth HFOV.
+         Both Z16 (depth) and YUY2 (RGB) support 6, 15, 30, 60 FPS at 848x480 (Table 4-2). -->
+    <xacro:property name="cam_update_rate" value="15"/>
+    <xacro:property name="cam_width" value="848"/>
+    <xacro:property name="cam_height" value="480"/>
+
+    <!-- Depth FOV HD 16:9: H=87 deg -> 1.5184 rad (Table 3-49)
+         (If using 640x480 4:3 instead, change HFOV to 75 deg = 1.3090 rad and near clip to 0.175 m) -->
+    <xacro:property name="cam_hfov" value="1.5184"/>
+
+    <!-- Min-Z Depth at 848x480 for D43x: 195 mm = 0.195 m (Table 4-12) -->
+    <xacro:property name="cam_clip_near" value="0.195"/>
+    <!-- Datasheet validated range is 0.2 m to 3 m+; 10.0 m far clip matches rover spec -->
+    <xacro:property name="cam_clip_far" value="10.0"/>
+
+    <!-- Depth Start Point (Z'): -4.2 mm behind front cover glass for D435/D435i (Table 4-17) -->
+    <xacro:property name="cam_depth_origin_x" value="-0.0042"/>
+
+    <!-- Constant Gaussian noise approximation (Gazebo does not model z^2 growth natively).
+         Datasheet (Table 4-15): RMS error <= 2%, Temporal noise <= 1% at <= 2 m. -->
+    <xacro:property name="cam_noise_stddev" value="0.005"/>
+
+    <gazebo reference="camera_link">
+        <sensor name="realsense_d435" type="rgbd_camera">
+            <pose>${cam_depth_origin_x} 0 0 0 0 0</pose>
+            <always_on>true</always_on>
+            <update_rate>${cam_update_rate}</update_rate>
+            <visualize>false</visualize>
+            <topic>camera</topic>
+            <gz_frame_id>camera_depth_optical_frame</gz_frame_id>
+            <camera name="d435">
+                <horizontal_fov>${cam_hfov}</horizontal_fov>
+                <image>
+                    <width>${cam_width}</width>
+                    <height>${cam_height}</height>
+                    <format>R8G8B8</format>
+                </image>
+                <clip>
+                    <near>${cam_clip_near}</near>
+                    <far>${cam_clip_far}</far>
+                </clip>
+                <depth_camera>
+                    <clip>
+                        <near>${cam_clip_near}</near>
+                        <far>${cam_clip_far}</far>
+                    </clip>
+                </depth_camera>
+                <noise>
+                    <type>gaussian</type>
+                    <mean>0.0</mean>
+                    <stddev>${cam_noise_stddev}</stddev>
+                </noise>
+            </camera>
+        </sensor>
+    </gazebo>
+
 </robot>
