@@ -74,6 +74,32 @@ All sensor topics are bridged from Gazebo Harmonic to ROS 2 (`GZ_TO_ROS`) as fol
   * **Outputs:** Filtered odometry on `/odometry/filtered` and the continuous `odom` → `base_footprint` TF transform.
   * **Status:** Local localization is active.
 
+
+## EKF Generates Filtered Odometry (`/odometry/filtered`) (Local localization)
+
+The `robot_localization` Extended Kalman Filter (`ekf_node`) fuses **wheel odometry** (`/odom`) and **IMU data** (`/imu/data`) to produce a continuous, smoothed estimate of the rover's 2D pose and motion on the `/odometry/filtered` topic (`nav_msgs/msg/Odometry`), while broadcasting the `odom` → `base_footprint` transform.
+
+### Sensor Fusion Workflow
+1. **Prediction Step:** The EKF uses an internal motion model (governed by `process_noise_covariance`, $Q$) to predict the rover's next state from its previous pose and velocity.
+2. **Correction (Update) Step:** Incoming sensor measurements are weighted by their measurement noise covariances ($R$) and fused into the state estimate:
+   - **Wheel Odometry** primarily drives forward linear velocity (`vx`).
+   - **IMU** primarily corrects heading (`yaw`) and turning rate (`vyaw`), reducing drift caused by wheel slip during turns.
+3. **Output:** The filter publishes the fused 2D pose (position and orientation) and twist (linear and angular velocities) to `/odometry/filtered`.
+
+### Filtered Output Variables
+
+| Variable | Meaning | Unit | Reference Frame |
+| :--- | :--- | :--- | :--- |
+| **`x`** | Forward/backward position from the starting point | meters (`m`) | `odom` |
+| **`y`** | Left/right position from the starting point | meters (`m`) | `odom` |
+| **`yaw_deg`** | Heading angle (rotation around the vertical Z-axis), converted from a quaternion | degrees (`deg`) | `odom` |
+| **`vx`** | Forward/backward linear speed | `m/s` | `base_footprint` |
+| **`vyaw`** | Turning rate (angular velocity around the Z-axis) | `rad/s` | `base_footprint` |
+
+### Reference Frame 
+- **Pose (`x`, `y`, `yaw_deg`):** Measured in the fixed **`odom`** frame (the rover's starting point and starting orientation).
+- **Velocity (`vx`, `vyaw`):** Measured in the rover's own **`base_footprint`**
+
 ## 2. Next Steps
 
 ### 2.1 Global Localization & Mapping (`slam_toolbox`)

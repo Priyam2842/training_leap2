@@ -8,5 +8,6 @@ install(PROGRAMS
   scripts/imu_sub.py
   scripts/wheel_encoder_sub.py
   scripts/wheel_odom_pub.py
+  scripts/ekf_filtered_node
   DESTINATION lib/${PROJECT_NAME})
 ament_package()
