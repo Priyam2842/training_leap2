@@ -53,17 +53,22 @@
   <!-- Lidar mount link-->
     <!-- LiDAR (SICK picoScan150) -->
     <!-- Mast top mounting (adjust x/z to sit flush on your mast plate).
-         For front deck instead, try: x="0.26" y="0.0" z="0.36" -->
+         For front deck instead, try: x="0.26" y="0.0" z="0.36" 
     <xacro:property name="lidar_x" value="-0.450"/>
     <xacro:property name="lidar_y" value="0.0"/>
-    <xacro:property name="lidar_z" value="0.683"/>
+    <xacro:property name="lidar_z" value="0.683"/>  -->
+
+    <xacro:property name="lidar_x" value="0.200"/>
+    <xacro:property name="lidar_y" value="-0.105"/>
+    <xacro:property name="lidar_z" value="0.220"/>
+    <xacro:property name="lidar_pitch" value="0.0"/>
 
     <!-- Positive pitch tilts the LiDAR downward (+X forward, +Z up).
          Set to 0.0 for level 2D scanning, or 5–15 deg for terrain ahead.   ${10.0 * pi / 180.0}-->
     <xacro:property name="lidar_pitch" value="0.0"/>
 
-    <!-- Optical centre (scan plane) height above the mounting base (~55 mm for picoScan150) -->
-    <xacro:property name="lidar_scan_plane_z" value="0.055"/>
+    <!-- 0.055       Optical centre (scan plane) height above the mounting base (~55 mm for picoScan150) -->
+    <xacro:property name="lidar_scan_plane_z" value="0.0628"/>
 
     <!-- Mounting base link: matches sick_picoscan150.stl origin (centre of base, +Z up) -->
     <link name="lidar_mount_link">
