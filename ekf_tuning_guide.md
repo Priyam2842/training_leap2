@@ -161,11 +161,14 @@ In `sensor_msgs/msg/Imu`, `angular_velocity_covariance` is a **9-element row-maj
 
 ```python
 # State order: [vroll (x), vpitch (y), vyaw (z)]
-# [ cov(x,x), cov(x,y), cov(x,z),   # indices: 0, 1, 2
-#   cov(y,x), cov(y,y), cov(y,z),   # indices: 3, 4, 5
-#   cov(z,x), cov(z,y), cov(z,z) ]  # indices: 6, 7, 8
+# [vroll_cov,  0.0,         0.0,        # indices 0, 1, 2
+#  0.0,        vpitch_cov,  0.0,        # indices 3, 4, 5
+#  0.0,        0.0,         vyaw_cov]   # indices 6, 7, 8
 ```
 
+After changin the Covarience value need to update the **`msg.angular_velocity_covariance`** and publish on the new topic /imu/data/cov.
+
+Change the imu0: /imu/data to imu0: /imu/data_cov to take input the tuned parameters.
 
 ---
 
