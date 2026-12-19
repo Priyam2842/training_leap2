@@ -78,9 +78,7 @@ imu0_config: [false, false, false,
               false, false, false]
 ```
 
-Currently using:
-**`Vx`** from odomety
-**`Angular velocity: Vroll, Vpitch and Vyaw`** from IMU
+Currently using: **`Vx`** from odomety and **`Angular velocity: Vroll, Vpitch and Vyaw`** from IMU
 ---
 
 ## 2. Process Noise Covariance ($Q$)
