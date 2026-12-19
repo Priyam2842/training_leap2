@@ -64,7 +64,7 @@ class TrajectoryEvaluator(Node):
 
     def __init__(self):
         super().__init__('trajectory_evaluator')
-        self.declare_parameter('estimate_topic', '/odometry/wheel')
+        self.declare_parameter('estimate_topic', '/odometry/filtered')
         self.declare_parameter('ground_truth_topic', '/ground_truth/odom')
         self.declare_parameter('align', True)
         self.declare_parameter('output_csv', '')

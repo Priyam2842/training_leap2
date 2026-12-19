@@ -104,6 +104,9 @@ The `robot_localization` Extended Kalman Filter (`ekf_node`) fuses **wheel odome
 ## EKF Tuning
 [ekf_tuning_guide.md](ekf_tuning_guide.md)
 
+## trajectory evaluation and tuning
+[ekf_evaluation_and_tuning.md](ekf_evaluation_and_tuning.md)
+
 ## 2. Next Steps
 
 ### 2.1 Global Localization & Mapping (`slam_toolbox`)
