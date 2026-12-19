@@ -40,6 +40,8 @@ class ImuSubscriber(Node):
         if elapsed >= self.log_period:
             w = msg.angular_velocity
             a = msg.linear_acceleration
+            c = msg.angular_velocity_covariance
+
             accel_norm = math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z)
             self.get_logger().info(
                 f'[{msg.header.frame_id}] n={self.msg_count} | '

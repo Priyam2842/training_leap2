@@ -24,8 +24,9 @@
             <update_rate>${imu_update_rate}</update_rate>
             <visualize>false</visualize>
             <topic>${imu_topic}</topic>
-            <enable_orientation>false</enable_orientation>
+            
             <imu>
+                <enable_orientation>false</enable_orientation>
                 <angular_velocity>
                     <x>
                         <noise type="gaussian">

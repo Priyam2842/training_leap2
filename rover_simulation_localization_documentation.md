@@ -100,6 +100,10 @@ The `robot_localization` Extended Kalman Filter (`ekf_node`) fuses **wheel odome
 - **Pose (`x`, `y`, `yaw_deg`):** Measured in the fixed **`odom`** frame (the rover's starting point and starting orientation).
 - **Velocity (`vx`, `vyaw`):** Measured in the rover's own **`base_footprint`**
 
+
+## EKF Tuning
+[ekf_tuning_guide.md](ekf_tuning_guide.md)
+
 ## 2. Next Steps
 
 ### 2.1 Global Localization & Mapping (`slam_toolbox`)
@@ -108,3 +112,4 @@ Because the EKF only fuses relative motion (wheel encoders + IMU), its pose esti
 
 
 ### 2.2 Autonomous Navigation (`Nav2`) & 3D Obstacle Avoidance
+
