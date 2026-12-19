@@ -10,7 +10,7 @@ Tuning the EKF comes down to three main levers:
 
 ---
 
-## 1. EKF Equations, Dependencies & Sensor Data ($z_k$, $H_k$)
+## EKF Equations, Dependencies & Sensor Data ($z_k$, $H_k$)
 
 ### Complete EKF Step-by-Step Equations & Dependencies
 
@@ -42,8 +42,9 @@ $$
 $$
 
 ---
-
-## 2. Sensor Fusion Parameters (`odom0_config` & `imu0_config`)
+## EKF parameters to tune
+---
+## 1. Sensor Fusion Parameters (`odom0_config` & `imu0_config`)
 
 Every sensor configuration vector in `ekf.yaml` contains **15 boolean flags** corresponding to the EKF's internal state vector:
 
@@ -80,7 +81,7 @@ imu0_config: [false, false, false,
 
 ---
 
-## 3. Process Noise Covariance ($Q$)
+## 2. Process Noise Covariance ($Q$)
 
 `process_noise_covariance` ($Q$) is a $15 \times 15$ diagonal matrix in `ekf.yaml` representing how much uncertainty is added to the EKF's internal motion model at each prediction step:
 
@@ -121,7 +122,7 @@ Off-diagonal values remain `0.0`. Tuning is done by scaling the diagonal entries
 
 ---
 
-## 4. Measurement Noise Covariance ($R$)
+## 3. Measurement Noise Covariance ($R$)
 
 Measurement Noise Covariance ($R$) is published **inside the sensor ROS 2 messages**, not in `ekf.yaml`. During the update step, the Kalman Gain compares $P$ against $R$:
 
@@ -168,7 +169,7 @@ In `sensor_msgs/msg/Imu`, `angular_velocity_covariance` is a **9-element row-maj
 
 After changin the Covarience value need to update the **`msg.angular_velocity_covariance`** and publish on the new topic /imu/data/cov.
 
-Change the imu0: /imu/data to imu0: /imu/data_cov to take input the tuned parameters.
+Change the **`imu0: /imu/data`** to **`imu0: /imu/data_cov`** to take input the tuned parameters.
 
 ---
 
