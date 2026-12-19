@@ -78,7 +78,9 @@ imu0_config: [false, false, false,
               false, false, false]
 ```
 
-
+Currently using:
+**`Vx`** from odomety
+**`Angular velocity: Vroll, Vpitch and Vyaw`** from IMU
 ---
 
 ## 2. Process Noise Covariance ($Q$)
@@ -119,6 +121,9 @@ Off-diagonal values remain `0.0`. Tuning is done by scaling the diagonal entries
 
 * **Increase $Q$ (e.g., $2\times$ to $5\times$):** The filter trusts its motion model *less* and reacts faster to incoming sensor readings.
 * **Decrease $Q$ (e.g., $0.2\times$ to $0.5\times$):** The filter trusts its motion model *more* and produces a smoother trajectory.
+
+
+Currently Process Noice Covarience not tunned
 
 ---
 
