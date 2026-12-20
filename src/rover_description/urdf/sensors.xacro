@@ -61,7 +61,7 @@
     <xacro:property name="lidar_x" value="0.200"/>
     <xacro:property name="lidar_y" value="-0.105"/>
     <xacro:property name="lidar_z" value="0.220"/>
-    <xacro:property name="lidar_pitch" value="0.0"/>
+    
 
     <!-- Positive pitch tilts the LiDAR downward (+X forward, +Z up).
          Set to 0.0 for level 2D scanning, or 5–15 deg for terrain ahead.   ${10.0 * pi / 180.0}-->

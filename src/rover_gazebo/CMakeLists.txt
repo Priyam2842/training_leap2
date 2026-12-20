@@ -9,5 +9,6 @@ install(PROGRAMS
   scripts/wheel_encoder_sub.py
   scripts/wheel_odom_pub.py
   scripts/ekf_filtered_node.py
+  scripts/lidar_odom_icp.py
   DESTINATION lib/${PROJECT_NAME})
 ament_package()

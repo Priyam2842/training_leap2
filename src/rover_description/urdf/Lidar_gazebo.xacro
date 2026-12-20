@@ -31,7 +31,7 @@
             <topic>${lidar_topic}</topic>
             <update_rate>${lidar_update_rate}</update_rate>
             <always_on>true</always_on>
-            <visualize>true</visualize>
+            <visualize>false</visualize>
             <gz_frame_id>lidar_link</gz_frame_id>
             <lidar>
                 <scan>
